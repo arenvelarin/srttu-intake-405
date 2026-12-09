@@ -3,6 +3,7 @@
 
 #include <string>
 #include "Major.h"
+#include "Section.h"
 #include "Student.h"
 
 struct MajorReport {
@@ -30,6 +31,7 @@ public:
     const Student& findStudent(const std::string& nationalId) const;
     const Student& getStudent(int index) const;
     MajorReport getMajorReport(int majorCode) const;
+    int buildSections(int majorCode, Section (&sections)[5]) const;
 };
 
 #endif

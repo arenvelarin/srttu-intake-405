@@ -155,3 +155,40 @@ MajorReport UniversitySystem::getMajorReport(int majorCode) const {
     }
     return report;
 }
+
+int UniversitySystem::buildSections(int majorCode, Section (&sections)[5]) const {
+    if (majorCode != 11 && majorCode != 12 && majorCode != 13) {
+        throw UniversityError("Invalid major code.");
+    }
+
+    Student confirmed[100];
+    int count = 0;
+    for (int i = 0; i < studentCount; ++i) {
+        if (students[i].getMajorCode() == majorCode &&
+            students[i].getStatus() == Status::Confirmed) {
+            confirmed[count++] = students[i];
+        }
+    }
+
+    for (int end = count - 1; end > 0; --end) {
+        for (int i = 0; i < end; ++i) {
+            if (confirmed[i + 1] < confirmed[i]) {
+                Student temp = confirmed[i];
+                confirmed[i] = confirmed[i + 1];
+                confirmed[i + 1] = temp;
+            }
+        }
+    }
+
+    const int groupCount = (count + 19) / 20;
+    for (int i = 0; i < 5; ++i) {
+        sections[i] = Section();
+        if (i < groupCount) {
+            sections[i].setId(std::to_string(majorCode) + "-" + static_cast<char>('A' + i));
+        }
+    }
+    for (int i = 0; i < count; ++i) {
+        sections[i % groupCount] += confirmed[i];
+    }
+    return groupCount;
+}
