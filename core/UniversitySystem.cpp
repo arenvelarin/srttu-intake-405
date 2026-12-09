@@ -12,6 +12,8 @@ bool hasOnlyDigits(const std::string& text) {
 }
 }
 
+int UniversitySystem::nextStudentNumber[3] = {1, 1, 1};
+
 UniversitySystem::UniversitySystem()
     : majors{Major(11, "Computer Engineering", 40),
              Major(12, "Electrical Engineering", 40),
@@ -79,4 +81,42 @@ void UniversitySystem::registerStudent(const std::string& nationalId,
     student.setStatus(Status::Registered);
     students[studentCount] = student;
     ++studentCount;
+}
+
+int UniversitySystem::findStudentIndex(const std::string& nationalId) const {
+    for (int i = 0; i < studentCount; ++i) {
+        if (students[i].getNationalId() == nationalId) {
+            return i;
+        }
+    }
+    throw UniversityError("Student not found.");
+}
+
+std::string UniversitySystem::confirmStudent(const std::string& nationalId) {
+    Student& student = students[findStudentIndex(nationalId)];
+    if (student.getStatus() != Status::Registered) {
+        throw UniversityError("Only registered students can be confirmed.");
+    }
+
+    // Registration already checked that the major code is 11, 12, or 13.
+    int majorIndex = student.getMajorCode() - 11;
+    int& nextNumber = nextStudentNumber[majorIndex];
+    if (nextNumber > 999) {
+        throw UniversityError("No more student numbers for this major.");
+    }
+    std::string serial = std::to_string(nextNumber);
+    std::string studentId = "405" + std::to_string(student.getMajorCode())
+                          + std::string(3 - serial.size(), '0') + serial;
+    student.setStudentId(studentId);
+    student.setStatus(Status::Confirmed);
+    ++nextNumber;
+    return studentId;
+}
+
+void UniversitySystem::rejectStudent(const std::string& nationalId) {
+    Student& student = students[findStudentIndex(nationalId)];
+    if (student.getStatus() == Status::Rejected) {
+        throw UniversityError("Student is already rejected.");
+    }
+    student.setStatus(Status::Rejected);
 }
