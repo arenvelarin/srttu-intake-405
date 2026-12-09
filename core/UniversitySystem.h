@@ -5,6 +5,12 @@
 #include "Major.h"
 #include "Student.h"
 
+struct MajorReport {
+    int confirmedCount = 0;
+    double averageRank = 0.0;
+    int bestRank = 0; // No confirmed students if confirmedCount is zero.
+};
+
 class UniversitySystem {
 private:
     Major majors[3];
@@ -21,6 +27,9 @@ public:
                          const std::string& phone, int rank, int majorCode);
     std::string confirmStudent(const std::string& nationalId);
     void rejectStudent(const std::string& nationalId);
+    const Student& findStudent(const std::string& nationalId) const;
+    const Student& getStudent(int index) const;
+    MajorReport getMajorReport(int majorCode) const;
 };
 
 #endif

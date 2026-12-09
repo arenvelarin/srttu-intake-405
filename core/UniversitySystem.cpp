@@ -120,3 +120,38 @@ void UniversitySystem::rejectStudent(const std::string& nationalId) {
     }
     student.setStatus(Status::Rejected);
 }
+
+const Student& UniversitySystem::findStudent(const std::string& nationalId) const {
+    return students[findStudentIndex(nationalId)];
+}
+
+const Student& UniversitySystem::getStudent(int index) const {
+    if (index < 0 || index >= studentCount) {
+        throw UniversityError("Invalid student index.");
+    }
+    return students[index];
+}
+
+MajorReport UniversitySystem::getMajorReport(int majorCode) const {
+    if (majorCode != 11 && majorCode != 12 && majorCode != 13) {
+        throw UniversityError("Invalid major code.");
+    }
+
+    MajorReport report;
+    double totalRank = 0.0;
+    for (int i = 0; i < studentCount; ++i) {
+        const Student& student = students[i];
+        if (student.getMajorCode() == majorCode && student.getStatus() == Status::Confirmed) {
+            int rank = student.getRank();
+            if (report.confirmedCount == 0 || rank < report.bestRank) {
+                report.bestRank = rank;
+            }
+            totalRank += rank;
+            ++report.confirmedCount;
+        }
+    }
+    if (report.confirmedCount > 0) {
+        report.averageRank = totalRank / report.confirmedCount;
+    }
+    return report;
+}
