@@ -1,6 +1,7 @@
 #ifndef STUDENT_H
 #define STUDENT_H
 
+#include <iosfwd>
 #include <string>
 
 enum class Gender { Male, Female };
@@ -35,6 +36,11 @@ public:
     void setMajorCode(int value);
     void setStatus(Status value);
     void setStudentId(const std::string& value);
+
+    bool operator==(const Student& other) const;
+    bool operator<(const Student& other) const;
 };
+
+std::ostream& operator<<(std::ostream& out, const Student& student);
 
 #endif
