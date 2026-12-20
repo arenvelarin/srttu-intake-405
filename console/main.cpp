@@ -1,6 +1,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include "../core/Employee.h"
 #include "../core/UniversitySystem.h"
 #include "../core/UniversityError.h"
 
@@ -98,6 +99,13 @@ void showReports(const UniversitySystem& system) {
 }
 
 int main() {
+    Employee employee("E01", "admin");
+    std::string employeeId = readLine("Employee ID: ");
+    std::string password = readLine("Password: ");
+    if (!std::cin || employeeId != employee.getEmployeeId() || !employee.authenticate(password)) {
+        std::cout << "Login failed.\n";
+        return 1;
+    }
     UniversitySystem system;
     while (std::cin) {
         std::cout << "\n=== SRTTU Lavizan - University Intake System (405) ===\n"
