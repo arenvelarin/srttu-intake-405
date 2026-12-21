@@ -8,11 +8,9 @@ private:
     std::string message;
 
 public:
-    explicit UniversityError(const std::string& text) : message(text) {}
-
-    const std::string& getMessage() const {
-        return message;
-    }
+    explicit UniversityError(const std::string& text);
+    virtual ~UniversityError();
+    const std::string& getMessage() const;
 };
 
 #endif

@@ -1,5 +1,7 @@
 #include "UniversitySystem.h"
-#include "UniversityError.h"
+#include "InvalidInputError.h"
+#include "NotFoundError.h"
+#include "OperationError.h"
 
 namespace {
 bool hasOnlyDigits(const std::string& text) {
@@ -27,20 +29,20 @@ void UniversitySystem::registerStudent(const std::string& nationalId,
                                        const std::string& fullName, char gender,
                                        const std::string& phone, int rank, int majorCode) {
     if (nationalId.size() != 10 || !hasOnlyDigits(nationalId)) {
-        throw UniversityError("National ID must contain exactly 10 digits.");
+        throw InvalidInputError("National ID must contain exactly 10 digits.");
     }
     if (fullName.find_first_not_of(" \t\r\n") == std::string::npos ||
         fullName.find(',') != std::string::npos) {
-        throw UniversityError("Name must not be blank or contain a comma.");
+        throw InvalidInputError("Name must not be blank or contain a comma.");
     }
     if (gender != 'M' && gender != 'F') {
-        throw UniversityError("Gender must be M or F.");
+        throw InvalidInputError("Gender must be M or F.");
     }
     if (phone.size() != 11 || phone.substr(0, 2) != "09" || !hasOnlyDigits(phone)) {
-        throw UniversityError("Phone must contain 11 digits and start with 09.");
+        throw InvalidInputError("Phone must contain 11 digits and start with 09.");
     }
     if (rank <= 0) {
-        throw UniversityError("Rank must be positive.");
+        throw InvalidInputError("Rank must be positive.");
     }
 
     int majorIndex = -1;
@@ -51,13 +53,13 @@ void UniversitySystem::registerStudent(const std::string& nationalId,
         }
     }
     if (majorIndex == -1) {
-        throw UniversityError("Invalid major code.");
+        throw NotFoundError("Invalid major code.");
     }
 
     int majorCount = 0;
     for (int i = 0; i < studentCount; ++i) {
         if (students[i].getNationalId() == nationalId) {
-            throw UniversityError("National ID is already registered.");
+            throw OperationError("National ID is already registered.");
         }
         if (students[i].getMajorCode() == majorCode &&
             students[i].getStatus() != Status::Rejected) {
@@ -65,10 +67,10 @@ void UniversitySystem::registerStudent(const std::string& nationalId,
         }
     }
     if (majorCount >= majors[majorIndex].getCapacity()) {
-        throw UniversityError("Major capacity is full.");
+        throw OperationError("Major capacity is full.");
     }
     if (studentCount >= 100) {
-        throw UniversityError("Student list is full.");
+        throw OperationError("Student list is full.");
     }
 
     Student student;
@@ -89,20 +91,20 @@ int UniversitySystem::findStudentIndex(const std::string& nationalId) const {
             return i;
         }
     }
-    throw UniversityError("Student not found.");
+    throw NotFoundError("Student not found.");
 }
 
 std::string UniversitySystem::confirmStudent(const std::string& nationalId) {
     Student& student = students[findStudentIndex(nationalId)];
     if (student.getStatus() != Status::Registered) {
-        throw UniversityError("Only registered students can be confirmed.");
+        throw OperationError("Only registered students can be confirmed.");
     }
 
     // Registration already checked that the major code is 11, 12, or 13.
     int majorIndex = student.getMajorCode() - 11;
     int& nextNumber = nextStudentNumber[majorIndex];
     if (nextNumber > 999) {
-        throw UniversityError("No more student numbers for this major.");
+        throw OperationError("No more student numbers for this major.");
     }
     std::string serial = std::to_string(nextNumber);
     std::string studentId = "405" + std::to_string(student.getMajorCode())
@@ -116,7 +118,7 @@ std::string UniversitySystem::confirmStudent(const std::string& nationalId) {
 void UniversitySystem::rejectStudent(const std::string& nationalId) {
     Student& student = students[findStudentIndex(nationalId)];
     if (student.getStatus() == Status::Rejected) {
-        throw UniversityError("Student is already rejected.");
+        throw OperationError("Student is already rejected.");
     }
     student.setStatus(Status::Rejected);
 }
@@ -127,14 +129,14 @@ const Student& UniversitySystem::findStudent(const std::string& nationalId) cons
 
 const Student& UniversitySystem::getStudent(int index) const {
     if (index < 0 || index >= studentCount) {
-        throw UniversityError("Invalid student index.");
+        throw InvalidInputError("Invalid student index.");
     }
     return students[index];
 }
 
 MajorReport UniversitySystem::getMajorReport(int majorCode) const {
     if (majorCode != 11 && majorCode != 12 && majorCode != 13) {
-        throw UniversityError("Invalid major code.");
+        throw NotFoundError("Invalid major code.");
     }
 
     MajorReport report;
@@ -158,7 +160,7 @@ MajorReport UniversitySystem::getMajorReport(int majorCode) const {
 
 int UniversitySystem::buildSections(int majorCode, Section (&sections)[5]) const {
     if (majorCode != 11 && majorCode != 12 && majorCode != 13) {
-        throw UniversityError("Invalid major code.");
+        throw NotFoundError("Invalid major code.");
     }
 
     Student confirmed[100];

@@ -1,8 +1,9 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include "../core/Employee.h"
 #include "../core/UniversitySystem.h"
-#include "../core/UniversityError.h"
+#include "../core/InvalidInputError.h"
 
 std::string readLine(const char* prompt) {
     std::cout << prompt;
@@ -16,7 +17,7 @@ int readNumber(const char* prompt) {
     int number;
     char extra;
     if (!(input >> number) || (input >> extra)) {
-        throw UniversityError("Enter a valid integer.");
+        throw InvalidInputError("Enter a valid integer.");
     }
     return number;
 }
@@ -26,7 +27,7 @@ void registerStudent(UniversitySystem& system) {
     std::string name = readLine("Full name: ");
     std::string gender = readLine("Gender (M/F): ");
     if (gender.size() != 1) {
-        throw UniversityError("Gender must be M or F.");
+        throw InvalidInputError("Gender must be M or F.");
     }
     std::string phone = readLine("Phone: ");
     int rank = readNumber("Rank: ");
@@ -38,7 +39,7 @@ void registerStudent(UniversitySystem& system) {
 void changeStatus(UniversitySystem& system) {
     int action = readNumber("1. Confirm  2. Reject: ");
     if (action != 1 && action != 2) {
-        throw UniversityError("Choose 1 or 2.");
+        throw InvalidInputError("Choose 1 or 2.");
     }
     std::string id = readLine("National ID: ");
     if (action == 1) {
@@ -63,7 +64,7 @@ void searchOrList(const UniversitySystem& system) {
             std::cout << system.getStudent(i) << '\n';
         }
     } else {
-        throw UniversityError("Choose 1 or 2.");
+        throw InvalidInputError("Choose 1 or 2.");
     }
 }
 
@@ -98,6 +99,13 @@ void showReports(const UniversitySystem& system) {
 }
 
 int main() {
+    Employee employee("E01", "admin");
+    std::string employeeId = readLine("Employee ID: ");
+    std::string password = readLine("Password: ");
+    if (!std::cin || employeeId != employee.getEmployeeId() || !employee.authenticate(password)) {
+        std::cout << "Login failed.\n";
+        return 1;
+    }
     UniversitySystem system;
     while (std::cin) {
         std::cout << "\n=== SRTTU Lavizan - University Intake System (405) ===\n"
