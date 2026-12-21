@@ -1,5 +1,6 @@
 #include "Section.h"
-#include "UniversityError.h"
+#include "InvalidInputError.h"
+#include "OperationError.h"
 
 void Section::setId(const std::string& value) {
     id = value;
@@ -15,14 +16,14 @@ int Section::getCount() const {
 
 const Student& Section::getStudent(int index) const {
     if (index < 0 || index >= count) {
-        throw UniversityError("Invalid student index.");
+        throw InvalidInputError("Invalid student index.");
     }
     return students[index];
 }
 
 Section& Section::operator+=(const Student& student) {
     if (count >= 20) {
-        throw UniversityError("Section is full.");
+        throw OperationError("Section is full.");
     }
     students[count] = student;
     ++count;
