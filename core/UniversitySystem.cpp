@@ -94,11 +94,34 @@ int UniversitySystem::findStudentIndex(const std::string& nationalId) const {
     throw NotFoundError("Student not found.");
 }
 
+void UniversitySystem::addDocument(const std::string& nationalId, int type,
+                                   const std::string& cardNumber, double grade, int year) {
+    Student& student = students[findStudentIndex(nationalId)];
+    if (student.getStatus() != Status::Registered) {
+        throw OperationError("Documents can only be changed for registered students.");
+    }
+    switch (type) {
+        case 1:
+            if (cardNumber.size() != 10 || !hasOnlyDigits(cardNumber)) {
+                throw InvalidInputError("Card number must contain exactly 10 digits.");
+            }
+            student.saveNationalCard(cardNumber);
+            break;
+        case 2:
+            student.saveDiploma(grade, year);
+            break;
+        default:
+            throw InvalidInputError("Invalid document type.");
+    }
+}
+
 std::string UniversitySystem::confirmStudent(const std::string& nationalId) {
     Student& student = students[findStudentIndex(nationalId)];
     if (student.getStatus() != Status::Registered) {
         throw OperationError("Only registered students can be confirmed.");
     }
+
+    student.checkDocuments();
 
     // Registration already checked that the major code is 11, 12, or 13.
     int majorIndex = student.getMajorCode() - 11;
