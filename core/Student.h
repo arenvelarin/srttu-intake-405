@@ -2,6 +2,7 @@
 #define STUDENT_H
 
 #include "Person.h"
+#include "Document.h"
 #include <iosfwd>
 #include <string>
 
@@ -15,8 +16,21 @@ private:
     int majorCode = 0;
     Status status = Status::Registered;
     std::string studentId;
+    Document* docs[2] = {nullptr, nullptr};
+
+    void clearDocuments();
 
 public:
+    Student() = default;
+    Student(const Student& other);
+    Student& operator=(const Student& other);
+    ~Student() override;
+
+    void saveNationalCard(const std::string& number);
+    void saveDiploma(double grade, int year);
+    const Document* getDocument(int slot) const;
+    void checkDocuments() const;
+
     std::string getRole() const override;
     Gender getGender() const;
     int getRank() const;
