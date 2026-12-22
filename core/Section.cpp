@@ -18,14 +18,14 @@ const Student& Section::getStudent(int index) const {
     if (index < 0 || index >= count) {
         throw InvalidInputError("Invalid student index.");
     }
-    return students[index];
+    return *students[index];
 }
 
 Section& Section::operator+=(const Student& student) {
     if (count >= 20) {
         throw OperationError("Section is full.");
     }
-    students[count] = student;
+    students[count] = &student;
     ++count;
     return *this;
 }
