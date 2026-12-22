@@ -26,6 +26,8 @@ public:
     void registerStudent(const std::string& nationalId,
                          const std::string& fullName, char gender,
                          const std::string& phone, int rank, int majorCode);
+    void addDocument(const std::string& nationalId, int type,
+                     const std::string& cardNumber, double grade, int year);
     std::string confirmStudent(const std::string& nationalId);
     void rejectStudent(const std::string& nationalId);
     const Student& findStudent(const std::string& nationalId) const;

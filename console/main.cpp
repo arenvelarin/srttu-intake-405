@@ -51,6 +51,31 @@ void changeStatus(UniversitySystem& system) {
     }
 }
 
+double readDecimal(const char* prompt) {
+    std::istringstream input(readLine(prompt));
+    double number;
+    char extra;
+    if (!(input >> number) || (input >> extra)) {
+        throw InvalidInputError("Enter a valid number.");
+    }
+    return number;
+}
+
+void addDocument(UniversitySystem& system) {
+    std::string id = readLine("National ID: ");
+    int type = readNumber("1. National Card  2. Diploma: ");
+    if (type == 1) {
+        system.addDocument(id, type, readLine("Card number: "), 0.0, 0);
+    } else if (type == 2) {
+        double grade = readDecimal("Diploma grade: ");
+        int year = readNumber("Graduation year: ");
+        system.addDocument(id, type, "", grade, year);
+    } else {
+        throw InvalidInputError("Choose 1 or 2.");
+    }
+    std::cout << "Document saved. It will be checked during confirmation.\n";
+}
+
 void searchOrList(const UniversitySystem& system) {
     int action = readNumber("1. Search  2. List all: ");
     if (action == 1) {
@@ -114,6 +139,7 @@ int main() {
                   << "3. Search & List Students\n"
                   << "4. Build & Show Sections\n"
                   << "5. Major Report\n"
+                  << "6. Add Document\n"
                   << "0. Exit\n";
         try {
             switch (readNumber("Choice: ")) {
@@ -122,6 +148,7 @@ int main() {
                 case 3: searchOrList(system); break;
                 case 4: showSections(system); break;
                 case 5: showReports(system); break;
+                case 6: addDocument(system); break;
                 case 0: std::cout << "Goodbye!\n"; return 0;
                 default: std::cout << "Invalid option.\n";
             }
