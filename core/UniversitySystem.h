@@ -15,13 +15,19 @@ struct MajorReport {
 class UniversitySystem {
 private:
     Major majors[3];
-    Student students[100];
+    Student** students;
+    int capacity;
     int studentCount = 0;
     static int nextStudentNumber[3];
+    void resize();
+    void clearStudents();
     int findStudentIndex(const std::string& nationalId) const;
 
 public:
     UniversitySystem();
+    UniversitySystem(const UniversitySystem& other);
+    UniversitySystem& operator=(const UniversitySystem& other);
+    ~UniversitySystem();
     int getStudentCount() const;
     void registerStudent(const std::string& nationalId,
                          const std::string& fullName, char gender,

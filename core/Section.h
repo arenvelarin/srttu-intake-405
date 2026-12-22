@@ -7,7 +7,7 @@
 class Section {
 private:
     std::string id;
-    Student students[20];
+    const Student* students[20] = {}; // Borrowed from UniversitySystem.
     int count = 0;
 
 public:
