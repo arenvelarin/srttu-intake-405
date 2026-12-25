@@ -121,7 +121,7 @@ void showReports(const UniversitySystem& system) {
             std::cout << " | Average rank: " << report.averageRank
                       << " | Best rank: " << report.bestRank;
         } else {
-            std::cout << " | No confirmed students";
+            std::cout << " | Average rank: N/A | Best rank: N/A";
         }
         std::cout << '\n';
     }
