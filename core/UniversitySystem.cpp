@@ -69,7 +69,8 @@ int UniversitySystem::getStudentCount() const {
 
 void UniversitySystem::registerStudent(const std::string& nationalId,
                                        const std::string& fullName, char gender,
-                                       const std::string& phone, int rank, int majorCode) {
+                                       const std::string& phone, int rank, int majorCode,
+                                       bool wantsDorm) {
     if (nationalId.size() != 10 || !hasOnlyDigits(nationalId)) {
         throw InvalidInputError("National ID must contain exactly 10 digits.");
     }
@@ -121,6 +122,7 @@ void UniversitySystem::registerStudent(const std::string& nationalId,
     student.setRank(rank);
     student.setMajorCode(majorCode);
     student.setStatus(Status::Registered);
+    student.setWantsDorm(wantsDorm);
     students[studentCount] = new Student(student);
     ++studentCount;
 }
@@ -257,4 +259,17 @@ int UniversitySystem::buildSections(int majorCode, Section (&sections)[5]) const
         sections[i % groupCount] += *confirmed[i];
     }
     return groupCount;
+}
+
+Dormitory UniversitySystem::allocateDormitory(Gender gender) const {
+    Dormitory dorm(gender == Gender::Male ? "Lavizan-Boys" : "Lavizan-Girls");
+    for (int i = 0; i < studentCount; ++i) {
+        const Student& student = *students[i];
+        if (student.getStatus() == Status::Confirmed && student.getWantsDorm() &&
+            student.getGender() == gender) {
+            dorm.addApplicant(student);
+        }
+    }
+    dorm.sortByRank();
+    return dorm;
 }

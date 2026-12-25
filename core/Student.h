@@ -16,6 +16,7 @@ private:
     int majorCode = 0;
     Status status = Status::Registered;
     std::string studentId;
+    bool wantsDorm = false;
     Document* docs[2] = {nullptr, nullptr};
 
     void clearDocuments();
@@ -42,6 +43,8 @@ public:
     void setRank(int value);
     void setMajorCode(int value);
     void setStatus(Status value);
+    bool getWantsDorm() const;
+    void setWantsDorm(bool value);
     void setStudentId(const std::string& value);
 
     bool operator==(const Student& other) const;

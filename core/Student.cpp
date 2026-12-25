@@ -17,6 +17,7 @@ Student& Student::operator=(const Student& other) {
     majorCode = other.majorCode;
     status = other.status;
     studentId = other.studentId;
+    wantsDorm = other.wantsDorm;
 
     Document* copies[2] = {nullptr, nullptr};
     try {
@@ -80,6 +81,8 @@ void Student::setGender(Gender value) { gender = value; }
 void Student::setRank(int value) { rank = value; }
 void Student::setMajorCode(int value) { majorCode = value; }
 void Student::setStatus(Status value) { status = value; }
+bool Student::getWantsDorm() const { return wantsDorm; }
+void Student::setWantsDorm(bool value) { wantsDorm = value; }
 void Student::setStudentId(const std::string& value) { studentId = value; }
 
 bool Student::operator==(const Student& other) const {
@@ -103,6 +106,7 @@ std::ostream& operator<<(std::ostream& out, const Student& student) {
         << " (" << (student.getGender() == Gender::Male ? 'M' : 'F') << ')'
         << " | Major: " << student.getMajorCode()
         << " | Rank: " << student.getRank()
+        << " | Dorm: " << (student.getWantsDorm() ? "Yes" : "No")
         << " | " << statusText;
     return out;
 }
