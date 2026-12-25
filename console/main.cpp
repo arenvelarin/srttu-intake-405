@@ -32,7 +32,11 @@ void registerStudent(UniversitySystem& system) {
     std::string phone = readLine("Phone: ");
     int rank = readNumber("Rank: ");
     int major = readNumber("Major code (11/12/13): ");
-    system.registerStudent(id, name, gender[0], phone, rank, major);
+    std::string wantsDorm = readLine("Request dormitory (Y/N): ");
+    if (wantsDorm != "Y" && wantsDorm != "N") {
+        throw InvalidInputError("Enter Y or N.");
+    }
+    system.registerStudent(id, name, gender[0], phone, rank, major, wantsDorm == "Y");
     std::cout << "Student registered.\n";
 }
 
@@ -123,6 +127,17 @@ void showReports(const UniversitySystem& system) {
     }
 }
 
+void showDormitory(const Dormitory& dorm) {
+    std::cout << dorm.getName() << "\nAccepted (" << dorm.getAcceptedCount() << "):\n";
+    for (int i = 0; i < dorm.getAcceptedCount(); ++i) {
+        std::cout << dorm.getAccepted(i) << '\n';
+    }
+    std::cout << "Waitlist (" << dorm.getWaitlistCount() << "):\n";
+    for (int i = 0; i < dorm.getWaitlistCount(); ++i) {
+        std::cout << dorm.getWaitlisted(i) << '\n';
+    }
+}
+
 int main() {
     Employee employee("E01", "admin");
     std::string employeeId = readLine("Employee ID: ");
@@ -140,6 +155,7 @@ int main() {
                   << "4. Build & Show Sections\n"
                   << "5. Major Report\n"
                   << "6. Add Document\n"
+                  << "7. Allocate Lavizan Dorms\n"
                   << "0. Exit\n";
         try {
             switch (readNumber("Choice: ")) {
@@ -149,6 +165,10 @@ int main() {
                 case 4: showSections(system); break;
                 case 5: showReports(system); break;
                 case 6: addDocument(system); break;
+                case 7:
+                    showDormitory(system.allocateDormitory(Gender::Male));
+                    showDormitory(system.allocateDormitory(Gender::Female));
+                    break;
                 case 0: std::cout << "Goodbye!\n"; return 0;
                 default: std::cout << "Invalid option.\n";
             }
