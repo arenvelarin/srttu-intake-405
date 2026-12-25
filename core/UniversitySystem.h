@@ -2,6 +2,7 @@
 #define UNIVERSITY_SYSTEM_H
 
 #include <string>
+#include "Dormitory.h"
 #include "Major.h"
 #include "Section.h"
 #include "Student.h"
@@ -31,7 +32,8 @@ public:
     int getStudentCount() const;
     void registerStudent(const std::string& nationalId,
                          const std::string& fullName, char gender,
-                         const std::string& phone, int rank, int majorCode);
+                         const std::string& phone, int rank, int majorCode,
+                         bool wantsDorm = false);
     void addDocument(const std::string& nationalId, int type,
                      const std::string& cardNumber, double grade, int year);
     std::string confirmStudent(const std::string& nationalId);
@@ -40,6 +42,7 @@ public:
     const Student& getStudent(int index) const;
     MajorReport getMajorReport(int majorCode) const;
     int buildSections(int majorCode, Section (&sections)[5]) const;
+    Dormitory allocateDormitory(Gender gender) const;
 };
 
 #endif
