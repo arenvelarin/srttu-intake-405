@@ -11,21 +11,20 @@ const std::string& Section::getId() const {
 }
 
 int Section::getCount() const {
-    return count;
+    return students.getSize();
 }
 
 const Student& Section::getStudent(int index) const {
-    if (index < 0 || index >= count) {
+    if (index < 0 || index >= students.getSize()) {
         throw InvalidInputError("Invalid student index.");
     }
     return *students[index];
 }
 
 Section& Section::operator+=(const Student& student) {
-    if (count >= 20) {
+    if (students.getSize() >= 20) {
         throw OperationError("Section is full.");
     }
-    students[count] = &student;
-    ++count;
+    students.add(&student);
     return *this;
 }

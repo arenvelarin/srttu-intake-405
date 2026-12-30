@@ -84,6 +84,18 @@ public:
         }
     }
 
+    void swapWith(DynamicList& other) {
+        int oldSize = size;
+        int oldCapacity = capacity;
+        T* oldData = data;
+        size = other.size;
+        capacity = other.capacity;
+        data = other.data;
+        other.size = oldSize;
+        other.capacity = oldCapacity;
+        other.data = oldData;
+    }
+
     int getSize() const { return size; }
 
     T& operator[](int index) {

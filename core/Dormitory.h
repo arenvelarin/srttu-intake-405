@@ -3,14 +3,13 @@
 
 #include <string>
 #include "Student.h"
+#include "DynamicList.h"
 
 class Dormitory {
 private:
     std::string name;
     static const int capacity = 20;
-    // There are at most 40 + 40 + 30 confirmed students in all majors.
-    const Student* applicants[110] = {}; // Not owned by this class.
-    int applicantCount = 0;
+    DynamicList<const Student*> applicants;
 
 public:
     explicit Dormitory(const std::string& name);
