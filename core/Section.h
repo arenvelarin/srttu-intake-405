@@ -3,12 +3,12 @@
 
 #include <string>
 #include "Student.h"
+#include "DynamicList.h"
 
 class Section {
 private:
     std::string id;
-    const Student* students[20] = {}; // Borrowed from UniversitySystem.
-    int count = 0;
+    DynamicList<const Student*> students;
 
 public:
     void setId(const std::string& value);

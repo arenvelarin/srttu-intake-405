@@ -2,7 +2,7 @@
 #include "InvalidInputError.h"
 #include "NotFoundError.h"
 #include "OperationError.h"
-#include <utility>
+#include "SimpleSort.h"
 
 namespace {
 bool hasOnlyDigits(const std::string& text) {
@@ -17,18 +17,17 @@ bool hasOnlyDigits(const std::string& text) {
 
 int UniversitySystem::nextStudentNumber[3] = {1, 1, 1};
 
-UniversitySystem::UniversitySystem()
-    : majors{Major(11, "Computer Engineering", 40),
-             Major(12, "Electrical Engineering", 40),
-             Major(13, "Mechanical Engineering", 30)},
-      students(new Student*[10]{}), capacity(10) {}
+UniversitySystem::UniversitySystem() {
+    majors.add(Major(11, "Computer Engineering", 40));
+    majors.add(Major(12, "Electrical Engineering", 40));
+    majors.add(Major(13, "Mechanical Engineering", 30));
+}
 
 UniversitySystem::UniversitySystem(const UniversitySystem& other)
-    : majors{other.majors[0], other.majors[1], other.majors[2]},
-      students(new Student*[other.capacity]{}), capacity(other.capacity) {
+    : majors(other.majors), events(other.events) {
     try {
-        for (; studentCount < other.studentCount; ++studentCount) {
-            students[studentCount] = new Student(*other.students[studentCount]);
+        for (int i = 0; i < other.students.getSize(); ++i) {
+            storeStudent(*other.students[i]);
         }
     } catch (...) {
         clearStudents();
@@ -37,34 +36,34 @@ UniversitySystem::UniversitySystem(const UniversitySystem& other)
 }
 
 UniversitySystem& UniversitySystem::operator=(const UniversitySystem& other) {
-    if (this == &other) return *this;
-    UniversitySystem copy(other);
-    // The copied object now owns the old data and frees it on return.
-    for (int i = 0; i < 3; ++i) std::swap(majors[i], copy.majors[i]);
-    std::swap(students, copy.students);
-    std::swap(capacity, copy.capacity);
-    std::swap(studentCount, copy.studentCount);
+    if (this != &other) {
+        UniversitySystem copy(other);
+        majors.swapWith(copy.majors);
+        students.swapWith(copy.students);
+        events.swapWith(copy.events);
+    }
     return *this;
 }
 
 UniversitySystem::~UniversitySystem() { clearStudents(); }
 
 void UniversitySystem::clearStudents() {
-    for (int i = 0; i < studentCount; ++i) delete students[i];
-    delete[] students;
+    for (int i = 0; i < students.getSize(); ++i) delete students[i];
+    students.clear();
 }
 
-void UniversitySystem::resize() {
-    int newCapacity = capacity * 2;
-    Student** larger = new Student*[newCapacity]{};
-    for (int i = 0; i < studentCount; ++i) larger[i] = students[i];
-    delete[] students;
-    students = larger;
-    capacity = newCapacity;
+void UniversitySystem::storeStudent(const Student& student) {
+    Student* stored = new Student(student);
+    try {
+        students.add(stored);
+    } catch (...) {
+        delete stored;
+        throw;
+    }
 }
 
 int UniversitySystem::getStudentCount() const {
-    return studentCount;
+    return students.getSize();
 }
 
 void UniversitySystem::registerStudent(const std::string& nationalId,
@@ -100,7 +99,7 @@ void UniversitySystem::registerStudent(const std::string& nationalId,
     }
 
     int majorCount = 0;
-    for (int i = 0; i < studentCount; ++i) {
+    for (int i = 0; i < students.getSize(); ++i) {
         if (students[i]->getNationalId() == nationalId) {
             throw OperationError("National ID is already registered.");
         }
@@ -112,7 +111,6 @@ void UniversitySystem::registerStudent(const std::string& nationalId,
     if (majorCount >= majors[majorIndex].getCapacity()) {
         throw OperationError("Major capacity is full.");
     }
-    if (studentCount == capacity) resize();
 
     Student student;
     student.setNationalId(nationalId);
@@ -123,12 +121,12 @@ void UniversitySystem::registerStudent(const std::string& nationalId,
     student.setMajorCode(majorCode);
     student.setStatus(Status::Registered);
     student.setWantsDorm(wantsDorm);
-    students[studentCount] = new Student(student);
-    ++studentCount;
+    storeStudent(student);
+    recordEvent("REGISTER " + nationalId);
 }
 
 int UniversitySystem::findStudentIndex(const std::string& nationalId) const {
-    for (int i = 0; i < studentCount; ++i) {
+    for (int i = 0; i < students.getSize(); ++i) {
         if (students[i]->getNationalId() == nationalId) {
             return i;
         }
@@ -165,7 +163,6 @@ std::string UniversitySystem::confirmStudent(const std::string& nationalId) {
 
     student.checkDocuments();
 
-    // Registration already checked that the major code is 11, 12, or 13.
     int majorIndex = student.getMajorCode() - 11;
     int& nextNumber = nextStudentNumber[majorIndex];
     if (nextNumber > 999) {
@@ -177,6 +174,7 @@ std::string UniversitySystem::confirmStudent(const std::string& nationalId) {
     student.setStudentId(studentId);
     student.setStatus(Status::Confirmed);
     ++nextNumber;
+    recordEvent("CONFIRM " + nationalId + " -> " + studentId);
     return studentId;
 }
 
@@ -186,6 +184,7 @@ void UniversitySystem::rejectStudent(const std::string& nationalId) {
         throw OperationError("Student is already rejected.");
     }
     student.setStatus(Status::Rejected);
+    recordEvent("REJECT " + nationalId);
 }
 
 const Student& UniversitySystem::findStudent(const std::string& nationalId) const {
@@ -193,7 +192,7 @@ const Student& UniversitySystem::findStudent(const std::string& nationalId) cons
 }
 
 const Student& UniversitySystem::getStudent(int index) const {
-    if (index < 0 || index >= studentCount) {
+    if (index < 0 || index >= students.getSize()) {
         throw InvalidInputError("Invalid student index.");
     }
     return *students[index];
@@ -206,7 +205,7 @@ MajorReport UniversitySystem::getMajorReport(int majorCode) const {
 
     MajorReport report;
     double totalRank = 0.0;
-    for (int i = 0; i < studentCount; ++i) {
+    for (int i = 0; i < students.getSize(); ++i) {
         const Student& student = *students[i];
         if (student.getMajorCode() == majorCode && student.getStatus() == Status::Confirmed) {
             int rank = student.getRank();
@@ -228,26 +227,15 @@ int UniversitySystem::buildSections(int majorCode, Section (&sections)[5]) const
         throw NotFoundError("Invalid major code.");
     }
 
-    // No major has more than 40 occupied seats.
-    const Student* confirmed[40] = {};
-    int count = 0;
-    for (int i = 0; i < studentCount; ++i) {
+    DynamicList<const Student*> confirmed;
+    for (int i = 0; i < students.getSize(); ++i) {
         if (students[i]->getMajorCode() == majorCode &&
             students[i]->getStatus() == Status::Confirmed) {
-            confirmed[count++] = students[i];
+            confirmed.add(students[i]);
         }
     }
-
-    for (int end = count - 1; end > 0; --end) {
-        for (int i = 0; i < end; ++i) {
-            if (*confirmed[i + 1] < *confirmed[i]) {
-                const Student* temp = confirmed[i];
-                confirmed[i] = confirmed[i + 1];
-                confirmed[i + 1] = temp;
-            }
-        }
-    }
-
+    simpleSort(confirmed);
+    const int count = confirmed.getSize();
     const int groupCount = (count + 19) / 20;
     for (int i = 0; i < 5; ++i) {
         sections[i] = Section();
@@ -263,7 +251,7 @@ int UniversitySystem::buildSections(int majorCode, Section (&sections)[5]) const
 
 Dormitory UniversitySystem::allocateDormitory(Gender gender) const {
     Dormitory dorm(gender == Gender::Male ? "Lavizan-Boys" : "Lavizan-Girls");
-    for (int i = 0; i < studentCount; ++i) {
+    for (int i = 0; i < students.getSize(); ++i) {
         const Student& student = *students[i];
         if (student.getStatus() == Status::Confirmed && student.getWantsDorm() &&
             student.getGender() == gender) {
@@ -273,3 +261,11 @@ Dormitory UniversitySystem::allocateDormitory(Gender gender) const {
     dorm.sortByRank();
     return dorm;
 }
+
+void UniversitySystem::recordEvent(const std::string& event) {
+    events.add("#" + std::to_string(events.getSize() + 1) + " " + event);
+}
+
+int UniversitySystem::getEventCount() const { return events.getSize(); }
+
+const std::string& UniversitySystem::getEvent(int index) const { return events[index]; }

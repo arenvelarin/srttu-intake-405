@@ -2,6 +2,7 @@
 #define UNIVERSITY_SYSTEM_H
 
 #include <string>
+#include "DynamicList.h"
 #include "Dormitory.h"
 #include "Major.h"
 #include "Section.h"
@@ -10,17 +11,17 @@
 struct MajorReport {
     int confirmedCount = 0;
     double averageRank = 0.0;
-    int bestRank = 0; // No confirmed students if confirmedCount is zero.
+    int bestRank = 0;
 };
 
 class UniversitySystem {
 private:
-    Major majors[3];
-    Student** students;
-    int capacity;
-    int studentCount = 0;
+    DynamicList<Major> majors;
+    DynamicList<Student*> students;
+    DynamicList<std::string> events;
+    void recordEvent(const std::string& event);
     static int nextStudentNumber[3];
-    void resize();
+    void storeStudent(const Student& student);
     void clearStudents();
     int findStudentIndex(const std::string& nationalId) const;
 
@@ -30,6 +31,8 @@ public:
     UniversitySystem& operator=(const UniversitySystem& other);
     ~UniversitySystem();
     int getStudentCount() const;
+    int getEventCount() const;
+    const std::string& getEvent(int index) const;
     void registerStudent(const std::string& nationalId,
                          const std::string& fullName, char gender,
                          const std::string& phone, int rank, int majorCode,
