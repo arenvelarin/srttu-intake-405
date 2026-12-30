@@ -156,6 +156,7 @@ int main() {
                   << "5. Major Report\n"
                   << "6. Add Document\n"
                   << "7. Allocate Lavizan Dorms\n"
+                  << "8. Event history\n"
                   << "0. Exit\n";
         try {
             switch (readNumber("Choice: ")) {
@@ -168,6 +169,12 @@ int main() {
                 case 7:
                     showDormitory(system.allocateDormitory(Gender::Male));
                     showDormitory(system.allocateDormitory(Gender::Female));
+                    break;
+                case 8:
+                    if (system.getEventCount() == 0) std::cout << "No events yet.\n";
+                    for (int i = 0; i < system.getEventCount(); ++i) {
+                        std::cout << system.getEvent(i) << '\n';
+                    }
                     break;
                 case 0: std::cout << "Goodbye!\n"; return 0;
                 default: std::cout << "Invalid option.\n";

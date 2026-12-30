@@ -24,7 +24,7 @@ UniversitySystem::UniversitySystem() {
 }
 
 UniversitySystem::UniversitySystem(const UniversitySystem& other)
-    : majors(other.majors) {
+    : majors(other.majors), events(other.events) {
     try {
         for (int i = 0; i < other.students.getSize(); ++i) {
             storeStudent(*other.students[i]);
@@ -40,6 +40,7 @@ UniversitySystem& UniversitySystem::operator=(const UniversitySystem& other) {
         UniversitySystem copy(other);
         majors.swapWith(copy.majors);
         students.swapWith(copy.students);
+        events.swapWith(copy.events);
     }
     return *this;
 }
@@ -121,6 +122,7 @@ void UniversitySystem::registerStudent(const std::string& nationalId,
     student.setStatus(Status::Registered);
     student.setWantsDorm(wantsDorm);
     storeStudent(student);
+    recordEvent("REGISTER " + nationalId);
 }
 
 int UniversitySystem::findStudentIndex(const std::string& nationalId) const {
@@ -172,6 +174,7 @@ std::string UniversitySystem::confirmStudent(const std::string& nationalId) {
     student.setStudentId(studentId);
     student.setStatus(Status::Confirmed);
     ++nextNumber;
+    recordEvent("CONFIRM " + nationalId + " -> " + studentId);
     return studentId;
 }
 
@@ -181,6 +184,7 @@ void UniversitySystem::rejectStudent(const std::string& nationalId) {
         throw OperationError("Student is already rejected.");
     }
     student.setStatus(Status::Rejected);
+    recordEvent("REJECT " + nationalId);
 }
 
 const Student& UniversitySystem::findStudent(const std::string& nationalId) const {
@@ -257,3 +261,11 @@ Dormitory UniversitySystem::allocateDormitory(Gender gender) const {
     dorm.sortByRank();
     return dorm;
 }
+
+void UniversitySystem::recordEvent(const std::string& event) {
+    events.add("#" + std::to_string(events.getSize() + 1) + " " + event);
+}
+
+int UniversitySystem::getEventCount() const { return events.getSize(); }
+
+const std::string& UniversitySystem::getEvent(int index) const { return events[index]; }

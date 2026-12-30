@@ -18,6 +18,8 @@ class UniversitySystem {
 private:
     DynamicList<Major> majors;
     DynamicList<Student*> students;
+    DynamicList<std::string> events;
+    void recordEvent(const std::string& event);
     static int nextStudentNumber[3];
     void storeStudent(const Student& student);
     void clearStudents();
@@ -29,6 +31,8 @@ public:
     UniversitySystem& operator=(const UniversitySystem& other);
     ~UniversitySystem();
     int getStudentCount() const;
+    int getEventCount() const;
+    const std::string& getEvent(int index) const;
     void registerStudent(const std::string& nationalId,
                          const std::string& fullName, char gender,
                          const std::string& phone, int rank, int majorCode,
